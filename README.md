@@ -70,3 +70,7 @@ Release signing reads `signing/keystore.properties`, which is not in the repo. C
 - The salary rules are configurable in Settings. Defaults follow common practice for a live-in caregiver in Israel.
 - This is a personal tool, not legal or payroll advice. Check the numbers against official guidance.
 - The UI is in Hebrew.
+
+## License
+
+[MIT](LICENSE). The bundled [SheetJS](https://sheetjs.com/) library (`www/lib/xlsx.full.min.js`) is under the Apache 2.0 license.
