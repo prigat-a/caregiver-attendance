@@ -67,7 +67,7 @@ Release signing reads `signing/keystore.properties`, which is not in the repo. C
 
 ## Notes
 
-- The salary rules are configurable in Settings. Defaults follow common practice for a live-in caregiver in Israel.
+- Salary amounts (monthly base, Shabbat/holiday rates, health insurance, havraa) start empty and are entered in Settings or imported. The percentages and accrual rates are pre-filled with common values for a live-in caregiver in Israel, and can be changed.
 - This is a personal tool, not legal or payroll advice. Check the numbers against official guidance.
 - The UI is in Hebrew.
 

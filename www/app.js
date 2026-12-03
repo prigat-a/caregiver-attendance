@@ -24,12 +24,12 @@ function defaultState() {
     settings: {
       workerName: '', workerId: '', employerName: '', patientName: '',
       startDate: `${TY}-01-01`,
-      ratePeriods: [{ from: `${TY}-01`, base: 6500, shabbat: 444, holiday: 444 }],
-      blRate: 3.6, healthIns: 323, pensionRate: 6.5, severanceRate: 6,
+      ratePeriods: [{ from: `${TY}-01`, base: '', shabbat: '', holiday: '' }], // filled in by the user (or by an import)
+      blRate: 3.6, healthIns: '', pensionRate: 6.5, severanceRate: 6,
       pensionOnExtras: true,
       vacationPerMonth: 1.16, openingVacation: 0,
       sickPerMonth: 1.5, openingSick: 0,
-      havraaAmount: 2500, havraaMode: 'annual', havraaMonth: 7,
+      havraaAmount: '', havraaMode: 'annual', havraaMonth: 7,
       dailyDivisor: 25,
       workerMonthlyDeduction: 0,
       showHolidays: true,
@@ -425,8 +425,9 @@ function viewSalary() {
   const { y, m } = ui, mk = mkey(y, m), a = S.months[mk] || {};
   const field = (key, label, ph = '0') => `<label class="f">${label}<input type="number" inputmode="decimal" step="any" data-madj="${key}" value="${a[key] ?? ''}" placeholder="${ph}"></label>`;
   const st = S.settings;
-  const defaultHavraa = st.havraaMode === 'monthly' ? r2(st.havraaAmount / 12) : (m === num(st.havraaMonth) ? st.havraaAmount : 0);
-  return `<div class="card">
+  const defaultHavraa = st.havraaMode === 'monthly' ? r2(num(st.havraaAmount) / 12) : (m === num(st.havraaMonth) ? num(st.havraaAmount) : 0);
+  const noRates = !ratesFor(mk).base && !a.actual;
+  return `${noRates ? '<div class="warnbox">עוד לא הוזן שכר – יש למלא שכר חודשי ותעריפי שבת/חג ב<b>הגדרות</b>, או לייבא קובץ.</div>' : ''}<div class="card">
     <div class="spread">
       <button class="iconbtn" data-act="monPrev">›</button>
       <div class="navtitle">${HE_MONTHS[m - 1]} ${y}</div>
