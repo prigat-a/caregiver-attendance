@@ -1,0 +1,123 @@
+:root{
+  --bg:#f4f6f5; --card:#fff; --ink:#1d2b2a; --muted:#6b7a78; --line:#e1e6e5;
+  --brand:#2f6f6a; --brand-2:#e6f1ef;
+  --shabbat:#7b5cd6; --holiday:#d9822b; --vacation:#2b8fd9; --sick:#d64545; --unpaid:#7a7a7a; --work:#3a9a5b;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",Arial,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.topbar{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.topbar h1{margin:0;font-size:1.1rem;font-weight:600}
+main{padding:12px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{margin:0 0 10px;font-size:1rem}
+.card h3{margin:14px 0 8px;font-size:.95rem;color:var(--muted)}
+.muted{color:var(--muted);font-size:.85rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:10px;font-size:.92rem}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.danger{color:var(--sick);border-color:#f0c9c9}
+.btn.small{padding:5px 10px;font-size:.82rem}
+.btn:active{transform:scale(.97)}
+.iconbtn{border:0;background:var(--brand-2);color:var(--brand);width:38px;height:38px;border-radius:50%;font-size:1.1rem}
+.seg{display:inline-flex;background:var(--brand-2);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;color:var(--brand);font-size:.88rem}
+.seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1);font-weight:600}
+.navtitle{font-weight:700;font-size:1.05rem;min-width:120px;text-align:center}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{text-align:center;font-size:.75rem;color:var(--muted);padding:2px 0}
+.cal .cell{min-height:62px;border-radius:10px;background:#fafbfb;border:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:2px;position:relative;cursor:pointer;overflow:hidden}
+.cal .cell.sat{background:#f3f0fb}
+.cal .cell.hol{background:#fdf3e8}
+.cal .cell.empty{visibility:hidden}
+.cal .cell.today{outline:2px solid var(--brand)}
+.cal .cell.pre{opacity:.45}
+.cal .num{font-weight:600;font-size:.9rem}
+.cal .hname{font-size:.62rem;color:var(--holiday);line-height:1.1}
+.chip{display:inline-block;font-size:.66rem;color:#fff;border-radius:6px;padding:1px 4px;line-height:1.3;white-space:nowrap}
+.t-shabbat{background:var(--shabbat)} .t-holiday{background:var(--holiday)} .t-vacation{background:var(--vacation)}
+.t-sick{background:var(--sick)} .t-unpaid{background:var(--unpaid)} .t-work{background:var(--work)}
+.notedot{position:absolute;top:4px;left:5px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+
+.brushes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.brushes button{border:2px solid transparent;border-radius:20px;padding:5px 10px;font-size:.8rem;color:#fff}
+.brushes button.off{opacity:.55}
+.brushes button.on{border-color:var(--ink);opacity:1}
+.brushes .clear{background:#fff;color:var(--ink);border:1px dashed var(--muted)}
+.brushes .clear.on{border:2px solid var(--ink)}
+
+.week .wday{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:#fafbfb;cursor:pointer}
+.week .wday.sat{background:#f3f0fb}.week .wday.hol{background:#fdf3e8}.week .wday.today{outline:2px solid var(--brand)}
+.week .dbox{width:48px;text-align:center}
+.week .dbox b{display:block;font-size:1.3rem}
+.week .dbox span{font-size:.75rem;color:var(--muted)}
+.week .info{flex:1;font-size:.88rem}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.stat{background:var(--brand-2);border-radius:12px;padding:8px 10px}
+.stat .k{font-size:.75rem;color:var(--muted)}
+.stat .v{font-size:1.15rem;font-weight:700}
+.stat.warn{background:#fde9e9}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+td.num,th.num{text-align:left;direction:ltr;white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+tr.sub td{color:var(--muted);font-size:.82rem}
+tr.click{cursor:pointer}
+.tablewrap{overflow-x:auto}
+.yeartable td,.yeartable th{white-space:nowrap;font-size:.8rem}
+
+/* forms */
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);flex:1;min-width:130px}
+label.f input,label.f select,textarea{font:inherit;color:var(--ink);padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+label.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+
+/* year minis */
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;background:#fafbfb}
+.mini h4{margin:0 0 4px;font-size:.82rem;text-align:center}
+.mini .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mini .g i{display:block;aspect-ratio:1;border-radius:3px;background:#eceff0}
+.mini .g i.sat{background:#e2dcf5}.mini .g i.hol{background:#f8dcc0}.mini .g i.e{background:transparent}
+.mini .g i.t-shabbat{background:var(--shabbat)}.mini .g i.t-holiday{background:var(--holiday)}.mini .g i.t-vacation{background:var(--vacation)}
+.mini .g i.t-sick{background:var(--sick)}.mini .g i.t-unpaid{background:var(--unpaid)}.mini .g i.t-work{background:var(--work)}
+.mini .ms{font-size:.68rem;color:var(--muted);text-align:center;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.75rem;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* sheet */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;max-width:760px;margin:0 auto;box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+.sheet h2{margin:0 0 2px;font-size:1.1rem}
+.typegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.typegrid button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.typegrid button i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.typegrid button.on{border-color:var(--ink);font-weight:700}
+.hidden{display:none!important}
+
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottomnav button .ico{font-size:1.2rem;line-height:1.2}
+.bottomnav button.on{color:var(--brand);font-weight:700}
+.toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:.9rem;max-width:90vw}
+.warnbox{background:#fff6e5;border:1px solid #f3d9a4;border-radius:10px;padding:8px 10px;font-size:.85rem;margin:8px 0}
+.list-actions{display:flex;flex-direction:column;gap:8px}
+.list-actions .row .btn{flex:1}
+
+/* days placed automatically from an import (monthly counts without dates) */
+.cal .cell.est .chip,.week .wday.est .chip{opacity:.5;outline:1px dashed var(--ink);outline-offset:-1px}
+.mini .g i.est{opacity:.45}
+/* part of a day (half vacation day, or a fraction placed by an import): small mark in the cell corner */
+.cal .frac{position:absolute;bottom:3px;left:4px;font-size:.7rem;font-weight:700;color:var(--ink);line-height:1}

@@ -1,0 +1,16 @@
+node_modules/
+signing/
+dist/
+android/app/build/
+android/.gradle/
+android/local.properties
+.DS_Store
+# never publish signing keys or personal data
+*.jks
+*.keystore
+keystore.properties
+*.apk
+/backups/
+*.xlsx
+*.csv
+!www/lib/**
