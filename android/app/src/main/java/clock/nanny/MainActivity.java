@@ -1,4 +1,4 @@
-package com.home.caregiver;
+package clock.nanny;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

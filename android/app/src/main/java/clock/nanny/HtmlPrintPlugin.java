@@ -1,4 +1,4 @@
-package com.home.caregiver;
+package clock.nanny;
 
 import android.content.Context;
 import android.print.PrintAttributes;

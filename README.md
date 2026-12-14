@@ -39,7 +39,7 @@ Built for my own family's use: a small, real-world app that replaced a hand-main
 - Plain HTML, CSS and JavaScript: no framework and no bundler.
 - [Capacitor](https://capacitorjs.com/) 9 wraps the web app as a native Android app.
 - [SheetJS](https://sheetjs.com/) reads and writes XLSX files.
-- A small custom Capacitor plugin in Java, [`HtmlPrintPlugin`](android/app/src/main/java/com/home/caregiver/HtmlPrintPlugin.java), renders HTML in an off-screen WebView and opens Android's print dialog, where "Save as PDF" is available. Android's WebView ignores `window.print()`.
+- A small custom Capacitor plugin in Java, [`HtmlPrintPlugin`](android/app/src/main/java/clock/nanny/HtmlPrintPlugin.java), renders HTML in an off-screen WebView and opens Android's print dialog, where "Save as PDF" is available. Android's WebView ignores `window.print()`.
 - PWA manifest and service worker, so the same code also runs in a browser.
 
 ```
