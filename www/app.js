@@ -45,13 +45,27 @@ function defaultState() {
   };
 }
 
+/* Saved data can come from a restored backup file, so don't trust it: only the free-text fields may hold
+   arbitrary text (they are escaped where shown); any other text or key that could carry HTML is dropped. */
+function cleanData(v, freeText = false) {
+  const FREE = ['workerName', 'workerId', 'employerName', 'patientName', 'note', 'n', 'source'];
+  if (Array.isArray(v)) return v.map(x => cleanData(x));
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v)
+      .filter(([k]) => /^[\w-]+$/.test(k) && k !== '__proto__')
+      .map(([k, x]) => [k, cleanData(x, freeText || FREE.includes(k))]));
+  }
+  if (typeof v === 'string' && !freeText && !/^[\w.:,+\/ -]*$/.test(v)) return '';
+  return v;
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaultState();
-    const s = JSON.parse(raw), d = defaultState();
+    const { holidays, ...rest } = JSON.parse(raw), s = cleanData(rest), d = defaultState();
     s.settings = Object.assign(d.settings, s.settings || {});
-    s.days = s.days || {}; s.months = s.months || {}; s.holidays = s.holidays || {};
+    s.days = s.days || {}; s.months = s.months || {}; s.holidays = cleanData(holidays || {}, true); // values are holiday names
     return s;
   } catch (e) { console.error(e); return defaultState(); }
 }
@@ -324,7 +338,7 @@ function monthGrid() {
     const { k, rec, hol, cls } = dayCellInfo(y, m, d);
     h += `<div class="${cls.join(' ')}" data-act="day" data-k="${k}">
       <span class="num">${d}</span>
-      ${hol && !(rec && rec.t === 'holiday' && hol === 'חג') ? `<span class="hname">${hol}</span>` : ''}
+      ${hol && !(rec && rec.t === 'holiday' && hol === 'חג') ? `<span class="hname">${esc(hol)}</span>` : ''}
       ${rec ? `<span class="chip t-${rec.t}">${TYPES[rec.t].short}</span>${rec.f ? `<span class="frac">${rec.f === 0.5 ? '½' : dnum(rec.f)}</span>` : ''}` : ''}
       ${rec && rec.n ? '<span class="notedot"></span>' : ''}
     </div>`;
@@ -343,7 +357,7 @@ function weekList() {
     const status = rec ? `<span class="chip t-${rec.t}">${TYPES[rec.t].label}${rec.f && rec.f < 1 ? ` – ${rec.f === 0.5 ? 'חצי יום' : dnum(rec.f) + ' יום'}` : ''}</span>` : `<span class="muted">${dow(y, m, d) === 6 ? 'שבת – מנוחה' : 'יום רגיל'}</span>`;
     h += `<div class="${wcls}" data-act="day" data-k="${k}">
       <div class="dbox"><b>${d}</b><span>${WD_LONG[dow(y, m, d)]}</span></div>
-      <div class="info">${status}${hol ? ` <span class="chip t-holiday" style="opacity:.75">${hol}</span>` : ''}
+      <div class="info">${status}${hol ? ` <span class="chip t-holiday" style="opacity:.75">${esc(hol)}</span>` : ''}
       ${rec && rec.n ? `<div class="muted">📝 ${esc(rec.n)}</div>` : ''}</div>
       <span class="muted">›</span>
     </div>`;
@@ -378,7 +392,7 @@ function openDaySheet(k) {
   const sh = $('#sheet');
   sh.innerHTML = `
     <h2>יום ${WD_LONG[dow(y, m, d)]}, ${heDate(y, m, d)}</h2>
-    <div class="muted">${hebDateStr(y, m, d)}${hol ? ' · ' + hol : ''}</div>
+    <div class="muted">${hebDateStr(y, m, d)}${hol ? ' · ' + esc(hol) : ''}</div>
     ${rec.est ? '<div class="warnbox">היום הזה שובץ אוטומטית מהייבוא – בקובץ יש רק ספירה חודשית, בלי תאריכים. אפשר לשנות או להעביר ליום הנכון.</div>' : ''}
     <div class="typegrid">
       ${Object.entries(TYPES).map(([t, v]) => `<button data-act="pickType" data-t="${t}" class="${rec.t === t ? 'on' : ''}"><i style="background:${v.color}"></i>${v.label}</button>`).join('')}
@@ -423,7 +437,7 @@ function consumeEstimate(k, t) {
 /* ----- salary ----- */
 function viewSalary() {
   const { y, m } = ui, mk = mkey(y, m), a = S.months[mk] || {};
-  const field = (key, label, ph = '0') => `<label class="f">${label}<input type="number" inputmode="decimal" step="any" data-madj="${key}" value="${a[key] ?? ''}" placeholder="${ph}"></label>`;
+  const field = (key, label, ph = '0') => `<label class="f">${label}<input type="number" inputmode="decimal" step="any" data-madj="${key}" value="${esc(a[key])}" placeholder="${ph}"></label>`;
   const st = S.settings;
   const defaultHavraa = st.havraaMode === 'monthly' ? r2(num(st.havraaAmount) / 12) : (m === num(st.havraaMonth) ? num(st.havraaAmount) : 0);
   const noRates = !ratesFor(mk).base && !a.actual;
@@ -533,7 +547,7 @@ function viewYear() {
         <div class="stat"><div class="k">ברוטו שנתי</div><div class="v">${money(T('gross'))}</div></div>
         <div class="stat"><div class="k">עלות מעסיק שנתית</div><div class="v">${money(T('employerCost'))}</div></div>
         <div class="stat"><div class="k">יתרת חופש בסוף השנה</div><div class="v">${days2(rows[11].L.vac)}</div></div>
-        ${S.settings.holidayMode === 'custom' ? `<div class="stat ${holidaysUsed(Y) > num(S.settings.holidaysPerYear) ? 'warn' : ''}"><div class="k">ימי חג (מכסה ${S.settings.holidaysPerYear})</div><div class="v">${holidaysUsed(Y)} / ${S.settings.holidaysPerYear}</div></div>` : ''}
+        ${S.settings.holidayMode === 'custom' ? `<div class="stat ${holidaysUsed(Y) > num(S.settings.holidaysPerYear) ? 'warn' : ''}"><div class="k">ימי חג (מכסה ${esc(S.settings.holidaysPerYear)})</div><div class="v">${holidaysUsed(Y)} / ${esc(S.settings.holidaysPerYear)}</div></div>` : ''}
       </div>
     </div>
     <div class="card"><div class="minis">${minis}</div>${legendHTML()}</div>
@@ -630,10 +644,10 @@ function viewSettings() {
     <div class="card"><h2>שכר ותעריפים</h2>
       <div class="muted">אפשר להוסיף תקופה חדשה כשהשכר משתנה – החישוב לוקח את התעריף לפי החודש.</div>
       ${st.ratePeriods.map((p, i) => `<div class="grid2" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
-        <label class="f">מחודש<input type="month" data-rp="${i}" data-field="from" value="${p.from}"></label>
-        <label class="f">שכר חודשי (₪)<input type="number" step="any" inputmode="decimal" data-rp="${i}" data-field="base" value="${p.base}"></label>
-        <label class="f">שבת – ליום (₪)<input type="number" step="any" inputmode="decimal" data-rp="${i}" data-field="shabbat" value="${p.shabbat}"></label>
-        <label class="f">חג – ליום (₪)<input type="number" step="any" inputmode="decimal" data-rp="${i}" data-field="holiday" value="${p.holiday}"></label>
+        <label class="f">מחודש<input type="month" data-rp="${i}" data-field="from" value="${esc(p.from)}"></label>
+        <label class="f">שכר חודשי (₪)<input type="number" step="any" inputmode="decimal" data-rp="${i}" data-field="base" value="${esc(p.base)}"></label>
+        <label class="f">שבת – ליום (₪)<input type="number" step="any" inputmode="decimal" data-rp="${i}" data-field="shabbat" value="${esc(p.shabbat)}"></label>
+        <label class="f">חג – ליום (₪)<input type="number" step="any" inputmode="decimal" data-rp="${i}" data-field="holiday" value="${esc(p.holiday)}"></label>
         ${st.ratePeriods.length > 1 ? `<button class="btn small danger" data-act="delPeriod" data-i="${i}">מחיקת תקופה</button>` : ''}
       </div>`).join('')}
       <button class="btn small" style="margin-top:10px" data-act="addPeriod">+ תקופת שכר חדשה</button>
