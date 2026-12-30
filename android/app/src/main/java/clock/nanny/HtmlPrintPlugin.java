@@ -32,6 +32,7 @@ public class HtmlPrintPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             WebView wv = new WebView(getActivity());
             wv.getSettings().setJavaScriptEnabled(false);
+            wv.getSettings().setAllowContentAccess(false);
             wv.setWebViewClient(new WebViewClient() {
                 @Override
                 public void onPageFinished(WebView view, String url) {
